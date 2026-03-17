@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EL FLAKO SE NOS CASA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Oswald:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--surface:#0d0d0d;--surface2:#141414;--border:rgba(180,150,90,0.18);--text:#e8e0d0;--muted:#6a6050;--gold:#c9a84c;--gold2:#e8c96a;--red:#8b1a1a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',serif;min-height:100vh;overflow-x:hidden}
+
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;background:var(--gold);animation:float-up linear infinite;opacity:0}
+@keyframes float-up{0%{transform:translateY(100vh) rotate(0);opacity:0}10%{opacity:.3}90%{opacity:.07}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── LOADING ── */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s}
+#loading.hidden{opacity:0;pointer-events:none}
+.load-logo{font-family:'Cinzel',serif;color:var(--gold);line-height:1.1}
+.load-logo span{display:block}
+.load-logo .l1{font-size:clamp(24px,8vw,44px);letter-spacing:6px}
+.load-logo .l2{font-size:clamp(14px,4vw,20px);letter-spacing:10px;color:rgba(201,168,76,.4);margin:.25rem 0}
+.load-logo .l3{font-size:clamp(24px,8vw,44px);letter-spacing:6px}
+.load-sub{font-size:11px;letter-spacing:4px;color:var(--muted);margin-top:10px;font-family:'Oswald',sans-serif;text-transform:uppercase}
+.load-bar{width:150px;height:2px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:2rem}
+.load-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:lbar 2s ease-out forwards}
+@keyframes lbar{from{width:0}to{width:100%}}
+
+/* ── PORTAL ── */
+#screen-portal{align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;
+  background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.07),transparent 55%),
+             radial-gradient(ellipse at 50% 100%,rgba(139,26,26,.1),transparent 55%),var(--bg)}
+.seal{width:86px;height:86px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 2rem;position:relative;animation:seal-glow 3s ease-in-out infinite}
+.seal::before{content:'';position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(201,168,76,.15);animation:seal-glow 3s ease-in-out infinite reverse}
+.seal::after{content:'';position:absolute;inset:-19px;border-radius:50%;border:1px solid rgba(201,168,76,.05)}
+@keyframes seal-glow{0%,100%{box-shadow:0 0 16px rgba(201,168,76,.1)}50%{box-shadow:0 0 34px rgba(201,168,76,.25)}}
+.portal-ttl{font-family:'Cinzel',serif;color:var(--gold);line-height:1.1;margin-bottom:.4rem}
+.portal-ttl .l1{font-size:clamp(22px,7.5vw,42px);letter-spacing:6px;display:block;font-weight:600}
+.portal-ttl .l2{font-size:clamp(12px,4vw,18px);letter-spacing:10px;display:block;color:rgba(201,168,76,.4);margin:.2rem 0}
+.portal-ttl .l3{font-size:clamp(22px,7.5vw,42px);letter-spacing:6px;display:block;font-weight:600}
+.portal-div{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.5rem auto}
+.portal-sub{font-style:italic;font-size:13px;color:var(--muted);letter-spacing:2px;margin-bottom:3rem}
+.btn-enter{display:inline-flex;align-items:center;padding:16px 44px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:5px;cursor:pointer;position:relative;overflow:hidden;transition:color .3s}
+.btn-enter::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.btn-enter:active::before,.btn-enter:hover::before{transform:scaleX(1)}
+.btn-enter:active,.btn-enter:hover{color:#000}
+.btn-enter span{position:relative;z-index:1}
+.portal-foot{margin-top:2rem;font-size:9px;letter-spacing:3px;color:rgba(106,96,80,.4);font-family:'Oswald',sans-serif;text-transform:uppercase}
+
+/* ── CONTRACT ── */
+#screen-contract{background:var(--bg);overflow-y:auto}
+.contract-hdr{text-align:center;padding:3rem 1.5rem 2rem;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(139,26,26,.1),transparent)}
+.wax{font-size:44px;margin-bottom:1rem;animation:wax-in .6s ease-out}
+@keyframes wax-in{from{transform:scale(0) rotate(-180deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.contract-ttl{font-family:'Cinzel',serif;font-size:clamp(15px,5vw,22px);letter-spacing:5px;color:var(--gold)}
+.contract-stl{font-size:11px;color:var(--muted);letter-spacing:2px;font-family:'Oswald',sans-serif;margin-top:.3rem}
+.contract-body{padding:2rem 1.5rem;max-width:480px;margin:0 auto}
+.contract-txt{font-size:15px;line-height:1.9;color:var(--text);font-style:italic;border-left:2px solid var(--gold);padding-left:1.25rem;margin-bottom:2rem}
+.contract-txt p{margin-bottom:.9rem}
+.contract-txt p:last-child{margin-bottom:0}
+.sign-sec{text-align:center}
+.sign-lbl{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:1rem}
+.sign-inp{width:100%;max-width:260px;background:transparent;border:none;border-bottom:1px solid var(--gold);padding:10px 4px;color:var(--gold2);font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;text-align:center;outline:none;letter-spacing:2px;margin-bottom:2rem;display:block;margin-left:auto;margin-right:auto}
+.sign-inp::placeholder{color:rgba(201,168,76,.2)}
+.btn-sign{padding:15px 40px;background:var(--gold);color:#000;border:none;font-family:'Cinzel',serif;font-size:12px;letter-spacing:4px;cursor:pointer}
+.btn-sign:active{background:var(--gold2)}
+
+/* ── RULES ── */
+#screen-rules{background:var(--bg);overflow-y:auto}
+.rules-hdr{text-align:center;padding:2.5rem 1.5rem 1.5rem;border-bottom:1px solid var(--border)}
+.rules-hdr-icon{font-size:32px;margin-bottom:.75rem}
+.rules-ttl{font-family:'Cinzel',serif;font-size:clamp(15px,5vw,22px);letter-spacing:5px;color:var(--gold)}
+.rules-body{padding:2rem 1.5rem;max-width:480px;margin:0 auto}
+.rules-cnt{font-size:15px;line-height:1.9;color:var(--text);margin-bottom:2.5rem}
+.rules-cnt p{margin-bottom:.9rem}
+.rules-cnt strong{color:var(--gold2)}
+.btn-join{width:100%;padding:18px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'Cinzel',serif;font-size:15px;letter-spacing:5px;cursor:pointer;position:relative;overflow:hidden;transition:color .3s;margin-bottom:1rem}
+.btn-join::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.btn-join:active::before{transform:scaleX(1)}
+.btn-join:active{color:#000}
+.btn-join span{position:relative;z-index:1}
+
+/* ── REGISTER ── */
+#screen-register{background:var(--bg);overflow-y:auto}
+.reg-wrap{width:100%;max-width:420px;padding:2rem 1.5rem;margin:0 auto;text-align:center}
+.reg-icon{font-size:28px;margin-bottom:.75rem}
+.reg-ttl{font-family:'Cinzel',serif;font-size:17px;letter-spacing:4px;color:var(--gold);margin-bottom:.3rem}
+.reg-sub{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:2rem}
+.field-g{margin-bottom:1.5rem;text-align:left}
+.field-lbl{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:block}
+.field-inp{width:100%;background:var(--surface);border:1px solid var(--border);padding:13px 16px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:16px;outline:none;transition:border-color .2s}
+.field-inp:focus{border-color:var(--gold)}
+.field-inp::placeholder{color:var(--muted);font-style:italic}
+.colors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:22px}
+.color-opt{aspect-ratio:1;border:1.5px solid rgba(255,255,255,.07);cursor:pointer;position:relative;transition:transform .1s,border-color .15s;display:flex;align-items:center;justify-content:center}
+.color-opt:active{transform:scale(.88)}
+.color-opt.sel{border:2.5px solid var(--gold2)}
+.color-opt.sel::after{content:'✓';position:absolute;font-size:16px;font-weight:700;color:rgba(0,0,0,.75)}
+.color-opt.taken{opacity:.2;pointer-events:none}
+.color-opt.taken::after{content:'✕';font-size:13px;color:rgba(255,255,255,.4)}
+.color-nm{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:7px;font-family:'Oswald',sans-serif;letter-spacing:1px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+
+/* ── APP ── */
+#screen-app{flex-direction:column;min-height:100vh;background:var(--bg)}
+.app-nav{position:fixed;bottom:0;left:0;right:0;background:#060606;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-btn{flex:1;padding:10px 2px 8px;background:transparent;border:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:7px;font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase;transition:color .15s}
+.nav-btn .ni{font-size:17px;line-height:1}
+.nav-btn.active{color:var(--gold)}
+.page{display:none;padding-bottom:80px;min-height:100vh}
+.page.active{display:block}
+.ph{padding:1.1rem 1.25rem .9rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:space-between}
+.ph::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.28}
+.pt{font-family:'Cinzel',serif;font-size:16px;letter-spacing:4px;color:var(--gold);line-height:1}
+.ps{font-size:9px;letter-spacing:2px;color:var(--muted);font-family:'Oswald',sans-serif;margin-top:3px;text-transform:uppercase}
+
+/* BINGO */
+.bingo-info{display:flex;align-items:center;justify-content:space-between;padding:8px 1.25rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.my-info{display:flex;align-items:center;gap:8px}
+.md{width:13px;height:13px;border-radius:50%;flex-shrink:0}
+.mn{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.podio-wrap{margin:10px 1rem 0;background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--gold);padding:.85rem}
+.podio-ttl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:8px;text-align:center}
+.podio-row{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.podio-pos{font-family:'Cinzel',serif;font-size:12px;width:20px;color:var(--muted)}
+.pp1{color:#FFD700}.pp2{color:#C0C0C0}.pp3{color:#CD7F32}
+.pdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.pname{flex:1;font-size:11px;font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.pscore{font-family:'Cinzel',serif;font-size:16px;color:var(--gold)}
+.bingo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px}
+.bc{background:var(--surface);border:1px solid var(--border);min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:transform .1s;position:relative;overflow:hidden;padding:6px 4px}
+.bc:active{transform:scale(.9)}
+.bc.marked{border-width:2px}
+.bc.free{background:linear-gradient(135deg,#0d0d1a,#1a1228);border-color:rgba(120,80,200,.4);cursor:default}
+.bc.free .ct{color:rgba(170,130,240,.7)}
+.ce{font-size:17px;margin-bottom:3px}
+.ct{font-size:8px;font-family:'Oswald',sans-serif;letter-spacing:.5px;color:var(--muted);line-height:1.3;text-transform:uppercase}
+.bc.marked .ct{color:rgba(255,255,255,.8);font-weight:600}
+.cm{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:rgba(0,0,0,.7)}
+.bc.marked .cm{display:flex}
+.retos-info{margin:8px 1rem 1rem;background:var(--surface);border:1px solid var(--border);padding:.85rem}
+.ri-ttl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+.ri-row{font-size:11px;color:var(--muted);line-height:2;font-family:'Oswald',sans-serif;letter-spacing:.5px}
+
+/* PLAN */
+#page-plan{background:var(--bg)}
+.timeline{padding:1.25rem}
+.ti{display:flex;gap:1rem;margin-bottom:1.5rem;position:relative}
+.ti::before{content:'';position:absolute;left:42px;top:46px;width:1px;height:calc(100% + 1rem);background:linear-gradient(180deg,var(--gold),transparent);opacity:.22}
+.ti:last-child::before{display:none}
+.ti-time{flex-shrink:0;width:46px;text-align:center}
+.ti-h{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);line-height:1}
+.ti-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin:5px auto 0;box-shadow:0 0 6px rgba(201,168,76,.5)}
+.ti-card{flex:1;background:var(--surface);border:1px solid var(--border);padding:.85rem 1rem}
+.ti-ev{font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;color:var(--gold);margin-bottom:4px}
+.ti-desc{font-size:13px;color:var(--muted);line-height:1.6;font-style:italic}
+.ti-tag{display:inline-block;margin-top:6px;color:var(--gold);font-size:8px;letter-spacing:2px;font-family:'Oswald',sans-serif;text-transform:uppercase;opacity:.5}
+
+/* FOTOS */
+#page-fotos{background:var(--bg)}
+.photos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:.75rem 1rem 1.25rem}
+.photo-card{background:var(--surface);border:1px solid var(--border);overflow:hidden;aspect-ratio:1;position:relative;cursor:pointer}
+.photo-card img{width:100%;height:100%;object-fit:cover;filter:sepia(.1)}
+.photo-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),transparent);display:flex;align-items:flex-end;padding:7px}
+.photo-auth{font-size:9px;font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.add-photo-lbl{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px dashed rgba(201,168,76,.2);padding:13px;cursor:pointer;margin:.75rem 1rem}
+input[type=file]{display:none}
+
+/* MENSAJES */
+#page-mensajes{background:var(--bg)}
+.msg-intro{text-align:center;padding:1.5rem 1.5rem .75rem}
+.msg-intro-ttl{font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;color:var(--gold);margin-bottom:.3rem}
+.msg-intro-sub{font-size:13px;color:var(--muted);font-style:italic}
+.msg-form{padding:0 1rem 1rem}
+.msg-wrap{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:8px}
+.msg-ai{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);padding:10px 14px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:15px;outline:none}
+.msg-ta{width:100%;background:transparent;border:none;padding:10px 14px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:15px;outline:none;min-height:76px;resize:none}
+.msg-ai::placeholder,.msg-ta::placeholder{color:var(--muted);font-style:italic}
+.btn-msg{width:100%;padding:13px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;cursor:pointer}
+.btn-msg:active{background:var(--gold);color:#000}
+.msgs-list{padding:0 1rem 1.25rem}
+.msg-card{background:var(--surface);border:1px solid var(--border);border-left:2px solid var(--gold);padding:.85rem 1rem;margin-bottom:8px}
+.msg-auth{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:5px;text-transform:uppercase}
+.msg-txt{font-size:14px;color:var(--text);line-height:1.6;font-style:italic}
+
+/* CHAT */
+#page-chat{background:var(--bg);display:flex;flex-direction:column}
+.chat-msgs{flex:1;padding:1rem;overflow-y:auto;min-height:calc(100vh - 225px)}
+.chat-msg{display:flex;gap:8px;margin-bottom:10px;animation:msg-in .2s ease}
+@keyframes msg-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.chat-msg.mine{flex-direction:row-reverse}
+.chat-av{width:24px;height:24px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:9px;color:rgba(0,0,0,.7)}
+.chat-bw{max-width:76%}
+.chat-bn{font-size:8px;color:var(--muted);margin-bottom:3px;letter-spacing:1px;font-family:'Oswald',sans-serif;text-transform:uppercase}
+.chat-msg.mine .chat-bn{text-align:right}
+.chat-b{background:var(--surface2);border-radius:1px 12px 12px 12px;padding:8px 12px;font-size:14px;line-height:1.5;color:var(--text);border:1px solid var(--border);font-family:'Cormorant Garamond',serif}
+.chat-msg.mine .chat-b{background:linear-gradient(135deg,#0d1520,#091020);border-color:rgba(201,168,76,.15);border-radius:12px 1px 12px 12px;color:#c8d8f0}
+.chat-inp-area{padding:9px 1rem;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.chat-inp{flex:1;background:var(--surface2);border:1px solid var(--border);padding:10px 14px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:15px;outline:none}
+.chat-inp::placeholder{color:var(--muted);font-style:italic}
+.chat-send{width:38px;height:38px;border:1px solid var(--gold);background:transparent;cursor:pointer;color:var(--gold);font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.chat-send:active{background:var(--gold);color:#000}
+
+/* ADMIN */
+#screen-admin{background:var(--bg);min-height:100vh;overflow-y:auto}
+.adm-hdr{background:linear-gradient(135deg,#120303,#1e0606);border-bottom:1px solid rgba(150,30,30,.3);padding:1.1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.adm-ttl{font-family:'Cinzel',serif;font-size:16px;letter-spacing:5px;color:#a02828}
+.adm-cnt{padding:1.25rem;max-width:600px;margin:0 auto}
+.adm-sec{background:var(--surface);border:1px solid var(--border);padding:1.1rem;margin-bottom:1rem}
+.adm-sec-ttl{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.adm-sec-ttl span{font-size:14px}
+.adm-inp{width:100%;background:var(--surface2);border:1px solid var(--border);padding:10px 12px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:15px;outline:none;margin-bottom:8px}
+.adm-inp:focus{border-color:var(--gold)}
+.adm-inp::placeholder{color:var(--muted);font-style:italic}
+.adm-ta{width:100%;background:var(--surface2);border:1px solid var(--border);padding:10px 12px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:14px;outline:none;min-height:110px;resize:vertical;line-height:1.7}
+.adm-ta:focus{border-color:var(--gold)}
+.row-e{display:flex;align-items:center;gap:8px;margin-bottom:6px;background:var(--surface2);padding:8px 10px}
+.row-emoji{width:32px;background:transparent;border:none;font-size:17px;text-align:center;outline:none;color:var(--text)}
+.row-txt{flex:1;background:transparent;border:none;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:13px;outline:none}
+.row-time{width:48px;background:transparent;border:none;color:var(--gold);font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px;outline:none;text-align:center}
+.row-del{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:3px}
+.row-del:hover{color:#a02828}
+.btn-add-row{background:rgba(201,168,76,.06);border:1px dashed rgba(201,168,76,.22);color:var(--gold);padding:9px;width:100%;font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:2px;cursor:pointer;margin-top:5px}
+.game-row-adm{background:var(--surface2);padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.gra-info{flex:1}
+.gra-name{font-family:'Cinzel',serif;font-size:13px;color:var(--text)}
+.gra-meta{font-size:10px;color:var(--muted);margin-top:2px;font-family:'Oswald',sans-serif;letter-spacing:1px}
+.colors-adm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.color-adm-row{display:flex;align-items:center;gap:8px;background:var(--surface2);padding:8px 10px}
+.cswatch{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
+.color-adm-name{flex:1;background:transparent;border:none;color:var(--text);font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:1px;outline:none;text-transform:uppercase}
+.cpicker{width:26px;height:26px;border:none;border-radius:2px;cursor:pointer;padding:2px;background:transparent}
+
+.btn-gold{width:100%;padding:14px;background:var(--gold);color:#000;border:none;font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;cursor:pointer;transition:background .2s,transform .1s}
+.btn-gold:active{transform:scale(.97);background:var(--gold2)}
+.btn-ol{padding:9px 15px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:2px;cursor:pointer;transition:all .15s;text-transform:uppercase}
+.btn-ol:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{padding:9px 15px;background:transparent;border:1px solid rgba(150,30,30,.35);color:#a02828;font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:1px;cursor:pointer}
+.btn-sm{padding:7px 13px;font-size:9px}
+.warn-box{background:rgba(150,30,30,.07);border:1px solid rgba(150,30,30,.2);padding:.85rem 1rem;margin-bottom:.75rem;font-size:12px;color:#a02828;line-height:1.5;font-family:'Oswald',sans-serif;letter-spacing:.5px}
+
+/* PASS OV */
+.pass-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:900;align-items:center;justify-content:center;padding:1.5rem}
+.pass-ov.open{display:flex}
+.pass-box{background:var(--surface);border:1px solid var(--gold);padding:2.5rem 2rem;text-align:center;max-width:290px;width:100%}
+.pass-ttl{font-family:'Cinzel',serif;font-size:19px;letter-spacing:5px;color:var(--gold);margin-bottom:.3rem}
+.pass-sub{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:2rem}
+.pass-inp{width:100%;background:transparent;border:none;border-bottom:1px solid var(--gold);padding:12px 4px;color:var(--gold2);font-family:'Cormorant Garamond',serif;font-size:20px;text-align:center;letter-spacing:6px;outline:none;margin-bottom:1.5rem}
+.pass-inp::placeholder{color:rgba(201,168,76,.17);letter-spacing:4px}
+.pass-err{font-size:11px;color:#a02828;margin-bottom:1rem;display:none;font-family:'Oswald',sans-serif;letter-spacing:1px}
+
+/* MODAL */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:800;align-items:center;justify-content:center;padding:1.5rem}
+#modal.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--gold);padding:2.5rem 1.5rem;text-align:center;max-width:340px;width:100%;position:relative;overflow:hidden}
+.modal-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.06),transparent 55%);pointer-events:none}
+.modal-em{font-size:52px;margin-bottom:1rem;animation:bounce 1.5s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.modal-hl{font-family:'Cinzel',serif;font-size:26px;color:var(--gold);letter-spacing:5px;margin-bottom:5px}
+.modal-bd{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.5;font-style:italic}
+.modal-reto{background:var(--surface2);border:1px solid var(--border);border-left:2px solid var(--gold);padding:.9rem;margin-bottom:1.5rem}
+.modal-reto-lbl{font-size:8px;letter-spacing:3px;color:var(--gold);margin-bottom:5px;font-family:'Oswald',sans-serif;text-transform:uppercase}
+.modal-reto-txt{font-size:14px;color:var(--text);line-height:1.5;font-style:italic}
+.modal-close{width:100%;padding:13px;background:var(--gold);color:#000;border:none;font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;cursor:pointer}
+
+/* PV */
+#pv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:850;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+#pv.open{display:flex}
+#pv img{max-width:100%;max-height:70vh}
+#pv-close{position:absolute;top:1rem;right:1.25rem;background:var(--surface2);border:1px solid var(--border);width:34px;height:34px;color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#pv-cap{margin-top:.9rem;font-size:11px;color:var(--muted);font-style:italic;font-family:'Oswald',sans-serif;letter-spacing:2px}
+
+/* CONFETTI */
+.cp{position:fixed;border-radius:1px;animation:cf linear forwards;z-index:999;pointer-events:none}
+@keyframes cf{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+
+/* PREVIEW */
+.prev-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:900;overflow-y:auto}
+.prev-ov.open{display:block}
+.prev-close{position:fixed;top:1rem;right:1.25rem;background:var(--surface2);border:1px solid var(--border);width:34px;height:34px;color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:901}
+
+/* RESET OV */
+#reset-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:950;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+#reset-ov.open{display:flex}
+.reset-icon{font-size:56px;margin-bottom:1.5rem}
+.reset-ttl{font-family:'Cinzel',serif;font-size:20px;letter-spacing:4px;color:var(--gold);margin-bottom:.5rem}
+.reset-sub{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:2rem;line-height:1.6;max-width:280px}
+
+#sync-dot{width:6px;height:6px;border-radius:50%;background:#333;display:inline-block;margin-left:4px;vertical-align:middle}
+#sync-dot.ok{background:#27ae60}
+#sync-dot.err{background:#c0392b}
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div id="loading">
+  <div class="load-logo">
+    <span class="l1">EL FLAKO</span>
+    <span class="l2">SE NOS</span>
+    <span class="l3">CASA</span>
+  </div>
+  <div class="load-sub">Acceso restringido · Solo invitados</div>
+  <div class="load-bar"><div class="load-bar-fill"></div></div>
+</div>
+
+<!-- PASS OVERLAY -->
+<div class="pass-ov" id="pass-ov">
+  <div class="pass-box">
+    <div style="font-size:24px;margin-bottom:.75rem">🔐</div>
+    <div class="pass-ttl">ACCESO</div>
+    <div class="pass-sub">Sala de control restringida</div>
+    <input class="pass-inp" id="pass-inp" type="password" placeholder="• • • • • •" maxlength="30" onkeydown="if(event.key==='Enter')checkPass()">
+    <div class="pass-err" id="pass-err">Acceso denegado</div>
+    <button class="btn-gold" onclick="checkPass()">ENTRAR</button>
+    <button class="btn-ol" style="width:100%;margin-top:.5rem" onclick="closePassOv()">CANCELAR</button>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div class="screen active" id="screen-portal">
+  <div class="seal">👑</div>
+  <div class="portal-ttl"><span class="l1">EL FLAKO</span><span class="l2">SE NOS</span><span class="l3">CASA</span></div>
+  <div class="portal-div"></div>
+  <div class="portal-sub">Acceso restringido · Solo invitados</div>
+  <button class="btn-enter" onclick="goToContract()"><span>ACCEDER</span></button>
+  <div class="portal-foot">· Sesión privada · Confidencial ·</div>
+</div>
+
+<!-- CONTRACT -->
+<div class="screen" id="screen-contract">
+  <div class="contract-hdr">
+    <div class="wax">🔴</div>
+    <div class="contract-ttl">CONTRATO DE CONFIDENCIALIDAD</div>
+    <div class="contract-stl">Leer con atención antes de proceder</div>
+  </div>
+  <div class="contract-body">
+    <div class="contract-txt" id="contract-txt"></div>
+    <div class="sign-sec">
+      <div class="sign-lbl">Firma con tu nombre para continuar</div>
+      <input class="sign-inp" id="sign-inp" placeholder="Tu firma aquí..." maxlength="20">
+      <button class="btn-sign" onclick="signContract()">FIRMAR Y CONTINUAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div class="screen" id="screen-rules">
+  <div class="rules-hdr">
+    <div class="rules-hdr-icon">📜</div>
+    <div class="rules-ttl">LAS REGLAS</div>
+    <div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:.4rem">Memoriza. No habrá segunda oportunidad.</div>
+  </div>
+  <div class="rules-body">
+    <div class="rules-cnt" id="rules-txt"></div>
+    <button class="btn-join" onclick="goToRegister()"><span>UNIRSE A LA SESIÓN</span></button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen" id="screen-register">
+  <div class="reg-wrap">
+    <div class="reg-icon">🎭</div>
+    <div class="reg-ttl">ELIGE TU IDENTIDAD</div>
+    <div class="reg-sub">Una vez elegida, te pertenece hasta el fin de la sesión.</div>
+    <div class="field-g">
+      <label class="field-lbl">Tu nombre en la sesión</label>
+      <input class="field-inp" id="player-name-inp" placeholder="Como quieres que te llamen..." maxlength="16">
+    </div>
+    <div class="field-g">
+      <label class="field-lbl">Tu color · Tu sello</label>
+      <div class="colors-grid" id="colors-grid"></div>
+    </div>
+    <button class="btn-gold" onclick="registerPlayer()" style="margin-top:.5rem">TOMAR MI LUGAR →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="screen-app">
+  <div class="page active" id="page-bingo">
+    <div class="ph">
+      <div><div class="pt">BINGO</div><div class="ps" id="bingo-lbl">Sesión activa</div></div>
+      <div style="text-align:right">
+        <div style="font-family:'Oswald',sans-serif;font-size:8px;letter-spacing:2px;color:var(--muted)">PUNTOS<span id="sync-dot"></span></div>
+        <div id="my-score-h" style="font-family:'Cinzel',serif;font-size:26px;color:var(--gold);line-height:1">0</div>
+      </div>
+    </div>
+    <div class="bingo-info">
+      <div class="my-info"><div class="md" id="my-dot"></div><div class="mn" id="my-name">—</div></div>
+      <div style="font-size:8px;color:var(--muted);font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase">Marca cuando ocurra</div>
+    </div>
+    <div class="podio-wrap"><div class="podio-ttl">CLASIFICACIÓN</div><div id="podio-list"></div></div>
+    <div class="bingo-grid" id="bingo-grid"></div>
+    <div class="retos-info"><div class="ri-ttl">RETOS DEL FLAKO</div><div class="ri-row" id="retos-display"></div></div>
+  </div>
+
+  <div class="page" id="page-plan">
+    <div class="ph"><div><div class="pt">EL PLAN</div><div class="ps">La ruta de esta noche</div></div></div>
+    <div class="timeline" id="plan-timeline"></div>
+  </div>
+
+  <div class="page" id="page-fotos">
+    <div class="ph"><div><div class="pt">GALERÍA</div><div class="ps">Momentos de la sesión</div></div></div>
+    <div style="padding:.75rem 1rem .25rem;text-align:center"><div style="font-style:italic;font-size:12px;color:var(--muted)">"Los mejores momentos merecen ser inmortalizados"</div></div>
+    <label class="add-photo-lbl">
+      <span style="font-size:18px">📷</span>
+      <div><div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold)">AÑADIR FOTO</div><div style="font-size:11px;color:var(--muted);font-style:italic">Desde tu cámara o galería</div></div>
+      <input type="file" accept="image/*" multiple onchange="addPhotos(event)">
+    </label>
+    <div class="photos-grid" id="photos-grid"></div>
+  </div>
+
+  <div class="page" id="page-mensajes">
+    <div class="ph"><div><div class="pt">MENSAJES</div><div class="ps">Para el Flako · Día de la boda</div></div></div>
+    <div class="msg-intro"><div style="font-size:30px;margin-bottom:.6rem">💌</div><div class="msg-intro-ttl">UN MENSAJE PARA EL FLAKO</div><div class="msg-intro-sub">Lo leerá el día de su boda.</div></div>
+    <div class="msg-form">
+      <div class="msg-wrap">
+        <input class="msg-ai" id="msg-author" placeholder="Tu nombre (opcional)" maxlength="20">
+        <textarea class="msg-ta" id="msg-text" placeholder="Escríbele algo desde el alma..." maxlength="400"></textarea>
+      </div>
+      <button class="btn-msg" onclick="addMensaje()">ENVIAR MENSAJE</button>
+    </div>
+    <div class="msgs-list" id="msgs-list"></div>
+  </div>
+
+  <div class="page" id="page-chat">
+    <div class="ph"><div><div class="pt">CHAT</div><div class="ps">Grupo · elflakosenoscasa</div></div></div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="chat-msg">
+        <div class="chat-av" style="background:var(--gold)">FL</div>
+        <div class="chat-bw">
+          <div class="chat-bn">EL FLAKO</div>
+          <div class="chat-b" style="background:linear-gradient(135deg,#0d0d0a,#1a1800);border-color:rgba(201,168,76,.2);color:#e8d0a0;font-style:italic">La noche que lo cambió todo ha comenzado. 🥂</div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-inp-area">
+      <div class="md" id="chat-dot" style="width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.08);flex-shrink:0"></div>
+      <input class="chat-inp" id="chat-inp" placeholder="Escribe aquí..." maxlength="200" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">→</button>
+    </div>
+  </div>
+
+  <nav class="app-nav">
+    <button class="nav-btn active" onclick="showPage('bingo',this)"><span class="ni">🎲</span>BINGO</button>
+    <button class="nav-btn" onclick="showPage('plan',this)"><span class="ni">🗺</span>PLAN</button>
+    <button class="nav-btn" onclick="showPage('fotos',this)"><span class="ni">📸</span>FOTOS</button>
+    <button class="nav-btn" onclick="showPage('mensajes',this)"><span class="ni">💌</span>CARTA</button>
+    <button class="nav-btn" onclick="showPage('chat',this)"><span class="ni">💬</span>CHAT</button>
+    <button class="nav-btn" onclick="openPassOv()"><span class="ni">🔐</span>ADMIN</button>
+  </nav>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="screen-admin">
+  <div class="adm-hdr"><div class="adm-ttl">CONTROL</div><button class="btn-ol btn-sm" onclick="exitAdmin()">← VOLVER</button></div>
+  <div class="adm-cnt">
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>⚠️</span>REINICIAR SESIÓN COMPLETA</div>
+      <div class="warn-box">Borra jugadores, bingo, chat, fotos y mensajes. La contraseña y configuración se mantienen.</div>
+      <button class="btn-danger" style="width:100%;padding:13px;font-size:12px;letter-spacing:3px" onclick="confirmReset()">REINICIAR TODO</button>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🔑</span>CONTRASEÑA ADMIN</div>
+      <input class="adm-inp" id="new-pass-inp" type="password" placeholder="Nueva contraseña...">
+      <button class="btn-ol btn-sm" onclick="changePass()">GUARDAR</button>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🎮</span>SESIÓN ACTIVA</div>
+      <div id="games-list-adm"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn-gold" style="flex:1;min-width:120px;font-size:11px;letter-spacing:2px;padding:12px" onclick="newGame()">+ NUEVA SESIÓN</button>
+        <button class="btn-ol btn-sm" onclick="previewGame()">👁 VISTA PREVIA</button>
+      </div>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🔴</span>TEXTO DEL CONTRATO</div>
+      <textarea class="adm-ta" id="contract-adm-ta"></textarea>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>📜</span>TEXTO DE LAS REGLAS</div>
+      <textarea class="adm-ta" id="rules-adm-ta"></textarea>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🎲</span>CASILLAS DEL BINGO</div>
+      <div id="casillas-adm"></div>
+      <button class="btn-add-row" onclick="addCasilla()">+ AÑADIR CASILLA</button>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🎯</span>RETOS DEL FLAKO</div>
+      <div style="font-size:9px;color:var(--muted);font-family:'Oswald',sans-serif;letter-spacing:1px;margin-bottom:10px;text-transform:uppercase">Orden: Línea 1 · Línea 2 · Línea 3+ · Bingo completo</div>
+      <div id="retos-adm"></div>
+      <button class="btn-add-row" onclick="addReto()">+ AÑADIR RETO</button>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🗺</span>ITINERARIO</div>
+      <div id="plan-adm"></div>
+      <button class="btn-add-row" onclick="addPlanItem()">+ AÑADIR EVENTO</button>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-ttl"><span>🎨</span>COLORES DE JUGADOR</div>
+      <div class="colors-adm" id="colors-adm"></div>
+    </div>
+    <div style="padding:1rem 0 2rem"><button class="btn-gold" onclick="saveConfig()">GUARDAR CONFIGURACIÓN</button></div>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="prev-ov" id="prev-ov">
+  <button class="prev-close" onclick="closePrev()">✕</button>
+  <div style="padding:1rem;max-width:480px;margin:0 auto" id="prev-cnt"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-em" id="modal-em">✨</div>
+    <div class="modal-hl" id="modal-hl">LÍNEA</div>
+    <div class="modal-bd" id="modal-bd"></div>
+    <div class="modal-reto"><div class="modal-reto-lbl">Reto para el Flako</div><div class="modal-reto-txt" id="modal-reto-txt"></div></div>
+    <button class="modal-close" onclick="closeModal()">QUE ASÍ SEA</button>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER -->
+<div id="pv">
+  <button id="pv-close" onclick="document.getElementById('pv').classList.remove('open')">✕</button>
+  <img id="pv-img" src="" alt="">
+  <div id="pv-cap"></div>
+</div>
+
+<!-- RESET OVERLAY -->
+<div id="reset-ov">
+  <div class="reset-icon">🔄</div>
+  <div class="reset-ttl">SESIÓN REINICIADA</div>
+  <div class="reset-sub">El administrador ha reiniciado la sesión. Debes volver a registrarte para continuar.</div>
+  <button class="btn-gold" style="max-width:260px" onclick="location.reload()">VOLVER A EMPEZAR</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script>
+// ════════════════════════════════════
+// FIREBASE CONFIG — YA CONFIGURADO ✅
+// ════════════════════════════════════
+firebase.initializeApp({
+  apiKey: "AIzaSyDlK7F8r9cQkavlKmhV4jf5E9nGdU31EAA",
+  authDomain: "el-flako-se-nos-casa.firebaseapp.com",
+  databaseURL: "https://el-flako-se-nos-casa-default-rtdb.firebaseio.com",
+  projectId: "el-flako-se-nos-casa",
+  storageBucket: "el-flako-se-nos-casa.firebasestorage.app",
+  messagingSenderId: "866649539185",
+  appId: "1:866649539185:web:8ee310d732d82b7976d1d0"
+});
+const db = firebase.database();
+const LOCAL_KEY = 'elflakosenoscasa_v4';
+
+// ════════════════════════════════════
+// DEFAULTS
+// ════════════════════════════════════
+const DC = [
+  {name:'DORADO',color:'#c9a84c'},{name:'CARMESÍ',color:'#c0392b'},
+  {name:'ZAFIRO',color:'#2471a3'},{name:'ESMERALDA',color:'#1e8449'},
+  {name:'AMATISTA',color:'#7d3c98'},{name:'ÁMBAR',color:'#d68910'},
+  {name:'PLATA',color:'#85929e'},{name:'OBSIDIANA',color:'#34495e'},
+];
+const DCA = [
+  {emoji:'🍾',text:'Chupito gratis'},{emoji:'📸',text:'Le piden una foto'},
+  {emoji:'💃',text:'Baila con desconocido'},{emoji:'🤵',text:'Lo felicita un camarero'},
+  {emoji:'🎤',text:'Canta en voz alta'},{emoji:'🤝',text:'Desconocido paga ronda'},
+  {emoji:'🥂',text:'Brindis improvisado'},{emoji:'😅',text:'Lo confunden con alguien'},
+  {emoji:'🎶',text:'Pide canción al DJ'},{emoji:'📱',text:'Sale en un story'},
+  {emoji:'⭐',text:'El local lo reconoce'},{emoji:'🕺',text:'Baila encima de algo'},
+  {emoji:'😂',text:'Llora de risa'},{emoji:'❤️',text:'Llama a su pareja'},
+  {emoji:'🎁',text:'Le regalan algo'},{emoji:'👀',text:'Le piden el número'},
+  {emoji:'🏅',text:'Le ponen algo ridículo'},{emoji:'🎭',text:'Hace una imitación'},
+  {emoji:'🌙',text:'Ve el amanecer'},{emoji:'👑',text:'Da un discurso épico'},
+  {emoji:'🔥',text:'Monta un show'},{emoji:'🎂',text:'Le traen algo del local'},
+];
+const DR = [
+  'Invita una ronda para todos.',
+  'Declara en voz alta por qué se casa.',
+  'Canta una canción completa para el grupo.',
+  'Baila solo en la pista durante un minuto.',
+];
+const DP = [
+  {time:'18:00',event:'TARDEO',desc:'El inicio de todo. Primer encuentro, primeras risas.',emoji:'🌆',tag:'El comienzo'},
+  {time:'20:00',event:'CENA CON BARRA LIBRE',desc:'Mesa reservada. Barra libre. Brindis obligatorio.',emoji:'🍽',tag:'Barra libre'},
+  {time:'23:00',event:'CUBATEO',desc:'La noche se pone buena. El que no disfruta, paga.',emoji:'🌃',tag:'La noche'},
+  {time:'01:00',event:'FIESTÓN',desc:'Sin límites. Aquí nacen las historias eternas.',emoji:'🔥',tag:'Sin límites'},
+];
+const DCONT = `Lo que ocurra esta noche, permanece entre estas paredes.
+
+Al firmar este documento, el portador acepta guardar silencio eterno sobre los eventos, incidentes y revelaciones que pudieran acontecer durante la presente sesión.
+
+Ningún relato, fotografía, ni grabación podrá ser divulgada sin el consentimiento unánime de todos los presentes.
+
+La lealtad al grupo es ley suprema. El Flako es intocable esta noche.`;
+const DRULES = `Bienvenido a la sesión más exclusiva de tu vida.
+
+<strong>El Bingo:</strong> Cada jugador tiene un tablero único. Cuando algo ocurra durante la noche, marca esa casilla con tu color. El que más casillas complete, gana.
+
+<strong>Las líneas:</strong> Cada línea de 4 completada desencadena un reto para el Flako. Sin excusas.
+
+<strong>El Bingo completo:</strong> El reto épico. El Flako lo sabe y tiembla.
+
+<strong>Tu identidad:</strong> Tu nombre y color son exclusivos hasta que el administrador reinicie la sesión.
+
+<strong>Chat, Galería y Mensajes</strong> son para todos. El Flako leerá tus mensajes el día de su boda.`;
+
+const LINES = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let CFG = {}, SES = {};
+let myId = null, myName = '', myColorIdx = null;
+let sessionResetToken = null;
+let _fotosArr = [];
+
+function syncDot(s){ const d=document.getElementById('sync-dot'); if(d){d.className='';if(s)d.classList.add(s);} }
+function dbSet(p,v){ syncDot(''); return db.ref(p).set(v).then(()=>syncDot('ok')).catch(()=>syncDot('err')); }
+function dbUpd(p,v){ return db.ref(p).update(v).then(()=>syncDot('ok')).catch(()=>syncDot('err')); }
+function dbPush(p,v){ return db.ref(p).push(v).then(()=>syncDot('ok')).catch(()=>syncDot('err')); }
+
+// ════════════════════════════════════
+// PARTICLES
+// ════════════════════════════════════
+(()=>{
+  const c=document.getElementById('particles');
+  for(let i=0;i<16;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const s=2+Math.random()*3;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${9+Math.random()*12}s;animation-delay:${Math.random()*9}s`;
+    c.appendChild(p);
+  }
+})();
+
+// ════════════════════════════════════
+// BOOT
+// ════════════════════════════════════
+async function boot(){
+  try {
+    const [cfgSnap, sesSnap] = await Promise.all([
+      db.ref('config').get(),
+      db.ref('session').get()
+    ]);
+    CFG = cfgSnap.exists() ? cfgSnap.val() : buildDefaultCFG();
+    SES = sesSnap.exists() ? sesSnap.val() : buildDefaultSES();
+    if(!cfgSnap.exists()) await dbSet('config', CFG);
+    if(!sesSnap.exists()) await dbSet('session', SES);
+
+    sessionResetToken = SES.resetToken;
+
+    // Listen for resets
+    db.ref('session/resetToken').on('value', snap => {
+      const t = snap.val();
+      if(sessionResetToken && t && t !== sessionResetToken){
+        clearIdentity();
+        document.getElementById('reset-ov').classList.add('open');
+      }
+      sessionResetToken = t;
+    });
+
+    // Live session sync
+    db.ref('session').on('value', snap => {
+      if(snap.exists()){ SES = snap.val(); refreshApp(); }
+    });
+
+    // Live config sync
+    db.ref('config').on('value', snap => {
+      if(snap.exists()){ CFG = snap.val(); refreshConfig(); }
+    });
+
+    // Check identity
+    const id = loadIdentity();
+    if(id){ myId=id.id; myName=id.name; myColorIdx=id.colorIdx; goToApp(); }
+    else { showScreen('screen-portal'); }
+
+  } catch(err) {
+    console.error(err);
+    showErrorScreen(err.message);
+  }
+
+  setTimeout(()=>{
+    const l=document.getElementById('loading');
+    l.classList.add('hidden');
+    setTimeout(()=>l.style.display='none', 700);
+  }, 2200);
+}
+
+function buildDefaultCFG(){
+  return { adminPass:'flako2024', colors:DC, casillas:DCA, retos:DR, plan:DP, contractText:DCONT, rulesText:DRULES };
+}
+function buildDefaultSES(){
+  const cells = buildCells(DCA);
+  return { resetToken:Date.now().toString(), gameName:'Sesión 1', createdAt:new Date().toLocaleString('es'), cells, marks:{}, scores:{}, linesCompleted:{}, players:{}, chatMessages:{}, mensajes:{}, fotos:{} };
+}
+function buildCells(casillas){
+  const sh = shuffle([...casillas]).slice(0,15);
+  return [...sh.slice(0,7), null, ...sh.slice(7)];
+}
+
+// ════════════════════════════════════
+// IDENTITY
+// ════════════════════════════════════
+function saveIdentity(){ localStorage.setItem(LOCAL_KEY, JSON.stringify({id:myId,name:myName,colorIdx:myColorIdx,resetToken:SES.resetToken})); }
+function loadIdentity(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LOCAL_KEY));
+    if(!d) return null;
+    if(SES.resetToken && d.resetToken !== SES.resetToken) return null;
+    return d;
+  }catch(e){ return null; }
+}
+function clearIdentity(){ localStorage.removeItem(LOCAL_KEY); myId=null; myName=''; myColorIdx=null; }
+
+// ════════════════════════════════════
+// SCREENS
+// ════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{ s.classList.remove('active'); s.style.display='none'; });
+  const el=document.getElementById(id);
+  if(el){ el.classList.add('active'); el.style.display='flex'; el.style.flexDirection='column'; }
+}
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+function goToApp(){
+  showScreen('screen-app');
+  refreshApp();
+}
+
+// ════════════════════════════════════
+// PORTAL → CONTRACT
+// ════════════════════════════════════
+function goToContract(){
+  renderContractTxt();
+  showScreen('screen-contract');
+  document.getElementById('sign-inp').value='';
+}
+function renderContractTxt(){
+  const txt = CFG.contractText || DCONT;
+  document.getElementById('contract-txt').innerHTML = txt.split('\n\n').filter(Boolean).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+}
+function signContract(){
+  if(!document.getElementById('sign-inp').value.trim()){ alert('Firma con tu nombre para continuar.'); return; }
+  renderRulesTxt();
+  showScreen('screen-rules');
+}
+function renderRulesTxt(){
+  const txt = CFG.rulesText || DRULES;
+  document.getElementById('rules-txt').innerHTML = txt.split('\n\n').filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+}
+function goToRegister(){ buildColorsGrid(); showScreen('screen-register'); }
+
+// ════════════════════════════════════
+// COLORS GRID
+// ════════════════════════════════════
+function getUsedColorIdxs(){ return Object.values(SES.players||{}).map(p=>p.colorIdx); }
+function buildColorsGrid(){
+  const g=document.getElementById('colors-grid'); g.innerHTML='';
+  const colors = CFG.colors||DC;
+  const used = getUsedColorIdxs();
+  colors.forEach((c,i)=>{
+    const taken = used.includes(i) && i!==myColorIdx;
+    const div=document.createElement('div');
+    div.className='color-opt'+(i===myColorIdx?' sel':'')+(taken?' taken':'');
+    div.style.background=c.color;
+    div.innerHTML=`<div class="color-nm">${c.name}</div>`;
+    if(!taken) div.onclick=()=>{ document.querySelectorAll('.color-opt').forEach(b=>b.classList.remove('sel')); div.classList.add('sel'); myColorIdx=i; };
+    g.appendChild(div);
+  });
+}
+
+// ════════════════════════════════════
+// REGISTER
+// ════════════════════════════════════
+async function registerPlayer(){
+  const nameVal=document.getElementById('player-name-inp').value.trim();
+  if(!nameVal){ alert('Escribe tu nombre'); return; }
+  if(myColorIdx===null){ alert('Elige tu color'); return; }
+  const used=getUsedColorIdxs();
+  if(used.includes(myColorIdx)){ alert('Ese color ya está en uso, elige otro'); buildColorsGrid(); return; }
+  myName=nameVal;
+  myId='p_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  await dbSet('session/players/'+myId, {name:myName, colorIdx:myColorIdx, joinedAt:Date.now()});
+  await dbSet('session/scores/'+myId, 0);
+  saveIdentity();
+  goToApp();
+}
+
+// ════════════════════════════════════
+// APP REFRESH
+// ════════════════════════════════════
+function refreshApp(){
+  if(!myId||!myName) return;
+  renderMyBar();
+  renderBingo();
+  renderPodio();
+  renderRetosInfo();
+  renderPlan();
+  renderFotos();
+  renderMensajes();
+  renderChatMsgs();
+}
+function refreshConfig(){
+  renderPlan();
+  renderRetosInfo();
+}
+function renderMyBar(){
+  const c=(CFG.colors||DC)[myColorIdx]||(CFG.colors||DC)[0];
+  document.getElementById('my-dot').style.background=c.color;
+  document.getElementById('my-name').textContent=myName;
+  document.getElementById('chat-dot').style.background=c.color;
+  document.getElementById('my-score-h').textContent=(SES.scores&&SES.scores[myId])||0;
+  document.getElementById('bingo-lbl').textContent=SES.gameName||'Sesión activa';
+}
+
+// ════════════════════════════════════
+// BINGO
+// ════════════════════════════════════
+function renderBingo(){
+  const grid=document.getElementById('bingo-grid');
+  const cells=SES.cells; if(!cells){ grid.innerHTML=''; return; }
+  const colors=CFG.colors||DC;
+  grid.innerHTML='';
+  cells.forEach((cell,i)=>{
+    const div=document.createElement('div');
+    const isFree=i===7;
+    const markedBy=SES.marks&&SES.marks[i];
+    const isMarked=markedBy!==undefined&&markedBy!==null;
+    div.className='bc'+(isFree?' free':'')+(isMarked?' marked':'');
+    if(isMarked&&!isFree){
+      const pci=SES.players?.[markedBy]?.colorIdx;
+      const col=(pci!==undefined?colors[pci]:null)||colors[0];
+      div.style.background=col.color+'1a'; div.style.borderColor=col.color;
+    }
+    if(isFree){
+      div.innerHTML=`<div class="ce">💍</div><div class="ct">LIBRE</div>`;
+    } else {
+      const pci=isMarked?(SES.players?.[markedBy]?.colorIdx):null;
+      const markCol=pci!==null&&pci!==undefined?(colors[pci]||colors[0]).color:'transparent';
+      div.innerHTML=`<div class="ce">${cell.emoji}</div><div class="ct">${cell.text}</div><div class="cm" style="background:${markCol}">${isMarked?'✓':''}</div>`;
+      if(!isMarked) div.onclick=()=>markCell(i);
+    }
+    grid.appendChild(div);
+  });
+}
+async function markCell(i){
+  if(!SES.cells||SES.cells[i]===null) return;
+  if(SES.marks&&SES.marks[i]!==undefined&&SES.marks[i]!==null) return;
+  await dbUpd('session/marks',{[i]:myId});
+  const newScore=((SES.scores&&SES.scores[myId])||0)+1;
+  await dbSet('session/scores/'+myId, newScore);
+  document.getElementById('my-score-h').textContent=newScore;
+  if(navigator.vibrate) navigator.vibrate(40);
+  checkLines();
+}
+function checkLines(){
+  const marks=SES.marks||{};
+  const done=SES.linesCompleted||{};
+  LINES.forEach((line,li)=>{
+    if(done[li]) return;
+    const allMe=line.every(ci=>ci===7||marks[ci]===myId);
+    if(allMe){
+      dbUpd('session/linesCompleted',{[li]:myId});
+      const cnt=Object.keys({...done,[li]:myId}).length;
+      const retos=CFG.retos||DR;
+      const reto=retos[Math.min(cnt-1,retos.length-2)]||retos[0];
+      setTimeout(()=>showModal('✨','— LÍNEA —',`Línea ${cnt} completada`,reto),200);
+      confetti(50);
+    }
+  });
+  const myMarks=Object.values(marks).filter(v=>v===myId).length+1;
+  if(myMarks>=16){
+    const retos=CFG.retos||DR;
+    setTimeout(()=>showModal('👑','— BINGO —',`${myName} ha completado el tablero`,retos[retos.length-1]),400);
+    confetti(100);
+  }
+}
+
+// ════════════════════════════════════
+// PODIO
+// ════════════════════════════════════
+function renderPodio(){
+  const colors=CFG.colors||DC;
+  const all=Object.entries(SES.players||{}).map(([id,p])=>({
+    id, name:p.name, color:(colors[p.colorIdx]||colors[0]).color, score:(SES.scores||{})[id]||0
+  })).sort((a,b)=>b.score-a.score);
+  const m=['pp1','pp2','pp3'], me=['I','II','III'];
+  document.getElementById('podio-list').innerHTML=all.length?all.slice(0,8).map((p,r)=>`
+    <div class="podio-row">
+      <div class="podio-pos ${m[r]||''}">${r<3?me[r]:r+1}</div>
+      <div class="pdot" style="background:${p.color}"></div>
+      <div class="pname" style="${p.id===myId?'color:'+p.color:''}">${p.name}</div>
+      <div class="pscore">${p.score}</div>
+    </div>`).join(''):'<div style="font-size:10px;color:var(--muted);text-align:center;font-family:Oswald,sans-serif;letter-spacing:1px">Aún no hay puntos</div>';
+}
+function renderRetosInfo(){
+  const retos=CFG.retos||DR;
+  const lbk=['I · Línea 1','II · Línea 2','III · Línea 3+','⚜ · Bingo'];
+  document.getElementById('retos-display').innerHTML=retos.map((r,i)=>`<div>${lbk[i]||'·'} &nbsp;${r}</div>`).join('');
+}
+
+// ════════════════════════════════════
+// PLAN
+// ════════════════════════════════════
+function renderPlan(){
+  const plan=CFG.plan||DP;
+  document.getElementById('plan-timeline').innerHTML=plan.map(item=>`
+    <div class="ti">
+      <div class="ti-time"><div class="ti-h">${item.time}</div><div class="ti-dot"></div></div>
+      <div class="ti-card">
+        <div class="ti-ev">${item.event}</div>
+        <div class="ti-desc">${item.desc||''}</div>
+        ${item.tag?`<div class="ti-tag">· ${item.tag} ·</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════
+// FOTOS
+// ════════════════════════════════════
+function addPhotos(e){
+  const c=(CFG.colors||DC)[myColorIdx]||(CFG.colors||DC)[0];
+  Array.from(e.target.files).forEach(file=>{
+    const r=new FileReader();
+    r.onload=ev=>dbPush('session/fotos',{src:ev.target.result,author:myName,color:c.color,ts:Date.now()});
+    r.readAsDataURL(file);
+  });
+}
+function renderFotos(){
+  const g=document.getElementById('photos-grid');
+  _fotosArr=Object.values(SES.fotos||{}).sort((a,b)=>a.ts-b.ts);
+  if(!_fotosArr.length){
+    g.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:5px"><div style="font-size:22px">✦</div><div style="font-size:9px;font-family:'Oswald',sans-serif;letter-spacing:2px;text-transform:uppercase">Sin fotos</div></div>`;
+    return;
+  }
+  g.innerHTML=_fotosArr.map((f,i)=>`<div class="photo-card" onclick="viewPhoto(${i})"><img src="${f.src}" alt=""><div class="photo-ov"><div class="photo-auth" style="color:${f.color}">${f.author}</div></div></div>`).join('');
+}
+function viewPhoto(i){
+  const f=_fotosArr[i]; if(!f) return;
+  document.getElementById('pv-img').src=f.src;
+  document.getElementById('pv-cap').textContent=f.author;
+  document.getElementById('pv').classList.add('open');
+}
+
+// ════════════════════════════════════
+// MENSAJES
+// ════════════════════════════════════
+function addMensaje(){
+  const author=document.getElementById('msg-author').value.trim();
+  const text=document.getElementById('msg-text').value.trim();
+  if(!text){ alert('Escribe algo primero'); return; }
+  const c=(CFG.colors||DC)[myColorIdx]||(CFG.colors||DC)[0];
+  dbPush('session/mensajes',{author:author||myName,text,color:c.color,ts:Date.now()});
+  document.getElementById('msg-author').value='';
+  document.getElementById('msg-text').value='';
+}
+function renderMensajes(){
+  const l=document.getElementById('msgs-list');
+  const msgs=Object.values(SES.mensajes||{}).sort((a,b)=>a.ts-b.ts);
+  if(!msgs.length){ l.innerHTML=`<div style="text-align:center;padding:2rem;color:var(--muted)"><div style="font-size:22px;margin-bottom:.5rem">✦</div><div style="font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:2px;text-transform:uppercase">Sin mensajes aún</div></div>`; return; }
+  l.innerHTML=msgs.map(m=>`<div class="msg-card"><div class="msg-auth" style="color:${m.color}">${m.author}</div><div class="msg-txt">${m.text}</div></div>`).join('');
+}
+
+// ════════════════════════════════════
+// CHAT
+// ════════════════════════════════════
+function sendChat(){
+  const inp=document.getElementById('chat-inp');
+  const text=inp.value.trim(); if(!text) return;
+  const c=(CFG.colors||DC)[myColorIdx]||(CFG.colors||DC)[0];
+  dbPush('session/chatMessages',{author:myName,color:c.color,text,ts:Date.now(),pid:myId});
+  inp.value='';
+}
+function renderChatMsgs(){
+  const container=document.getElementById('chat-msgs');
+  const msgs=Object.values(SES.chatMessages||{}).sort((a,b)=>a.ts-b.ts);
+  const wasBottom=container.scrollHeight-container.scrollTop<container.clientHeight+60;
+  const botMsg=container.querySelector('.chat-msg');
+  container.innerHTML='';
+  if(botMsg) container.appendChild(botMsg);
+  msgs.forEach(m=>{
+    const isMine=m.pid===myId;
+    const div=document.createElement('div');
+    div.className='chat-msg'+(isMine?' mine':'');
+    div.innerHTML=`<div class="chat-av" style="background:${m.color}">${m.author.slice(0,2).toUpperCase()}</div><div class="chat-bw"><div class="chat-bn">${m.author}</div><div class="chat-b">${m.text}</div></div>`;
+    container.appendChild(div);
+  });
+  if(wasBottom) container.scrollTop=container.scrollHeight;
+}
+
+// ════════════════════════════════════
+// MODAL
+// ════════════════════════════════════
+function showModal(em,hl,bd,reto){
+  document.getElementById('modal-em').textContent=em;
+  document.getElementById('modal-hl').textContent=hl;
+  document.getElementById('modal-bd').textContent=bd;
+  document.getElementById('modal-reto-txt').textContent=reto;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+// ════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════
+function confetti(n){
+  const cols=['#c9a84c','#c0392b','#2471a3','#1e8449','#7d3c98','#d68910','#e8c96a'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div'); el.className='cp';
+      el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${cols[~~(Math.random()*cols.length)]};width:${5+Math.random()*7}px;height:${5+Math.random()*7}px;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.3}s`;
+      document.body.appendChild(el); setTimeout(()=>el.remove(),4500);
+    },i*30);
+  }
+}
+function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+
+// ════════════════════════════════════
+// ADMIN — PASS
+// ════════════════════════════════════
+function openPassOv(){
+  document.getElementById('pass-inp').value='';
+  document.getElementById('pass-err').style.display='none';
+  document.getElementById('pass-ov').classList.add('open');
+  setTimeout(()=>document.getElementById('pass-inp').focus(),200);
+}
+function closePassOv(){ document.getElementById('pass-ov').classList.remove('open'); }
+function checkPass(){
+  if(document.getElementById('pass-inp').value===(CFG.adminPass||'flako2024')){
+    closePassOv();
+    showScreen('screen-admin');
+    document.getElementById('screen-admin').style.display='block';
+    renderAdminPanel();
+  } else {
+    document.getElementById('pass-err').style.display='block';
+  }
+}
+function exitAdmin(){
+  if(myId&&myName){ showScreen('screen-app'); refreshApp(); }
+  else showScreen('screen-portal');
+}
+function changePass(){
+  const v=document.getElementById('new-pass-inp').value.trim();
+  if(!v){ alert('Escribe una contraseña'); return; }
+  dbSet('config/adminPass',v).then(()=>{ CFG.adminPass=v; alert('✅ Contraseña: '+v); document.getElementById('new-pass-inp').value=''; });
+}
+
+// ════════════════════════════════════
+// ADMIN — RESET
+// ════════════════════════════════════
+function confirmReset(){
+  if(!confirm('¿Confirmas REINICIAR la sesión?\n\nSe borrarán jugadores, bingo, chat, fotos y mensajes.\nTodos deberán volver a registrarse.')) return;
+  const newSes=buildDefaultSES();
+  newSes.cells=buildCells(CFG.casillas||DCA);
+  newSes.resetToken=Date.now().toString();
+  dbSet('session',newSes).then(()=>{ clearIdentity(); document.getElementById('reset-ov').classList.add('open'); });
+}
+
+// ════════════════════════════════════
+// ADMIN — PANEL
+// ════════════════════════════════════
+function renderAdminPanel(){
+  // Session info
+  document.getElementById('games-list-adm').innerHTML=`
+    <div class="game-row-adm">
+      <div class="gra-info">
+        <div class="gra-name">▶ ${SES.gameName||'Sesión activa'}</div>
+        <div class="gra-meta">${SES.createdAt||''} · ${Object.keys(SES.marks||{}).length} marcas · ${Object.keys(SES.players||{}).length} jugadores</div>
+      </div>
+    </div>`;
+  // Texts
+  document.getElementById('contract-adm-ta').value=CFG.contractText||DCONT;
+  document.getElementById('rules-adm-ta').value=(CFG.rulesText||DRULES).replace(/<strong>/g,'').replace(/<\/strong>/g,'');
+  renderCasillasAdm();
+  renderRetosAdm();
+  renderPlanAdm();
+  renderColorsAdm();
+}
+async function newGame(){
+  const name=prompt('Nombre de la nueva sesión:','Sesión '+new Date().toLocaleTimeString('es'));
+  if(!name) return;
+  const newSes=buildDefaultSES();
+  newSes.cells=buildCells(CFG.casillas||DCA);
+  newSes.gameName=name;
+  newSes.resetToken=Date.now().toString();
+  await dbSet('session',newSes);
+  clearIdentity();
+  alert('✅ Nueva sesión. Todos deben volver a registrarse.');
+  renderAdminPanel();
+}
+function previewGame(){
+  const colors=CFG.colors||DC;
+  const cells=SES.cells||[];
+  const marks=SES.marks||{};
+  const players=SES.players||{};
+  const scores=SES.scores||{};
+  const grid=cells.map((cell,i)=>{
+    const isFree=i===7;
+    const mb=marks[i];
+    const marked=mb!==undefined&&mb!==null;
+    const pci=marked?players[mb]?.colorIdx:null;
+    const col=pci!==null&&pci!==undefined?(colors[pci]||colors[0]).color:'';
+    if(isFree) return `<div style="background:linear-gradient(135deg,#0d0d1a,#1a1228);border:1px solid rgba(120,80,200,.35);min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:15px">💍</span><span style="font-size:7px;color:rgba(170,130,240,.7);font-family:Oswald,sans-serif;letter-spacing:.5px;text-transform:uppercase;margin-top:2px">LIBRE</span></div>`;
+    return `<div style="background:${marked?col+'1a':'#0d0d0d'};border:${marked?'2px':'1px'} solid ${marked?col:'rgba(180,150,90,.15)'};min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 3px;text-align:center"><span style="font-size:15px">${cell.emoji}</span><span style="font-size:7px;color:${marked?'rgba(255,255,255,.8)':'#6a6050'};font-family:Oswald,sans-serif;letter-spacing:.3px;text-transform:uppercase;margin-top:2px;line-height:1.3">${cell.text}</span></div>`;
+  }).join('');
+  const ranking=Object.entries(players).map(([id,p])=>({name:p.name,score:scores[id]||0,color:(colors[p.colorIdx]||colors[0]).color})).sort((a,b)=>b.score-a.score);
+  document.getElementById('prev-cnt').innerHTML=`
+    <div style="text-align:center;padding:1.5rem 0 1rem">
+      <div style="font-family:Cinzel,serif;font-size:16px;letter-spacing:4px;color:#c9a84c">${SES.gameName||'Sesión'}</div>
+      <div style="font-size:9px;color:#6a6050;margin-top:3px;font-family:Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase">${SES.createdAt||''}</div>
+    </div>
+    ${ranking.length?`<div style="background:#0d0d0d;border:1px solid rgba(180,150,90,.15);padding:.85rem;margin-bottom:1rem">
+      <div style="font-family:Cinzel,serif;font-size:10px;letter-spacing:4px;color:#c9a84c;text-align:center;margin-bottom:8px">CLASIFICACIÓN</div>
+      ${ranking.map(p=>`<div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><div style="width:9px;height:9px;border-radius:50%;background:${p.color}"></div><div style="flex:1;font-size:11px;font-family:Oswald,sans-serif;letter-spacing:1px;text-transform:uppercase">${p.name}</div><div style="font-family:Cinzel,serif;font-size:15px;color:#c9a84c">${p.score}</div></div>`).join('')}
+    </div>`:''}
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:1.5rem">${grid}</div>
+    <button onclick="closePrev()" style="width:100%;padding:12px;background:transparent;border:1px solid rgba(180,150,90,.28);color:#c9a84c;font-family:Cinzel,serif;font-size:11px;letter-spacing:3px;cursor:pointer">CERRAR</button>`;
+  document.getElementById('prev-ov').classList.add('open');
+}
+function closePrev(){ document.getElementById('prev-ov').classList.remove('open'); }
+
+function renderCasillasAdm(){
+  const cas=CFG.casillas||DCA;
+  document.getElementById('casillas-adm').innerHTML=cas.map((c,i)=>`
+    <div class="row-e">
+      <input class="row-emoji" value="${c.emoji}" onchange="CFG.casillas[${i}].emoji=this.value" maxlength="2">
+      <input class="row-txt" value="${c.text}" onchange="CFG.casillas[${i}].text=this.value" maxlength="35" placeholder="Texto...">
+      <button class="row-del" onclick="delCasilla(${i})">✕</button>
+    </div>`).join('');
+}
+function addCasilla(){ CFG.casillas.push({emoji:'✦',text:'Nueva casilla'}); renderCasillasAdm(); }
+function delCasilla(i){ if((CFG.casillas||[]).length<=16){alert('Mínimo 16');return;} CFG.casillas.splice(i,1); renderCasillasAdm(); }
+
+function renderRetosAdm(){
+  const r=CFG.retos||DR;
+  const lbk=['Línea 1','Línea 2','Línea 3+','Bingo (épico)'];
+  document.getElementById('retos-adm').innerHTML=r.map((rt,i)=>`
+    <div class="row-e">
+      <span style="font-size:9px;color:var(--gold);min-width:55px;font-family:'Oswald',sans-serif;letter-spacing:1px;flex-shrink:0;text-transform:uppercase">${lbk[i]||'Extra'}</span>
+      <input class="row-txt" value="${rt}" onchange="CFG.retos[${i}]=this.value">
+      ${r.length>2?`<button class="row-del" onclick="delReto(${i})">✕</button>`:''}
+    </div>`).join('');
+}
+function addReto(){ CFG.retos.push('Nuevo reto.'); renderRetosAdm(); }
+function delReto(i){ if((CFG.retos||[]).length<=2)return; CFG.retos.splice(i,1); renderRetosAdm(); }
+
+function renderPlanAdm(){
+  const p=CFG.plan||DP;
+  document.getElementById('plan-adm').innerHTML=p.map((item,i)=>`
+    <div class="row-e">
+      <input class="row-time" value="${item.time}" onchange="CFG.plan[${i}].time=this.value" maxlength="6">
+      <input class="row-txt" value="${item.event}" onchange="CFG.plan[${i}].event=this.value" maxlength="40" placeholder="Nombre evento">
+      <button class="row-del" onclick="delPlanItem(${i})">✕</button>
+    </div>`).join('');
+}
+function addPlanItem(){ CFG.plan.push({time:'00:00',event:'Nuevo evento',desc:'',emoji:'✦',tag:''}); renderPlanAdm(); }
+function delPlanItem(i){ CFG.plan.splice(i,1); renderPlanAdm(); }
+
+function renderColorsAdm(){
+  const colors=CFG.colors||DC;
+  document.getElementById('colors-adm').innerHTML=colors.map((c,i)=>`
+    <div class="color-adm-row">
+      <div class="cswatch" style="background:${c.color}"></div>
+      <input class="color-adm-name" value="${c.name}" onchange="CFG.colors[${i}].name=this.value;renderColorsAdm()" maxlength="10">
+      <input type="color" class="cpicker" value="${c.color}" onchange="CFG.colors[${i}].color=this.value;renderColorsAdm()">
+    </div>`).join('');
+}
+
+async function saveConfig(){
+  document.querySelectorAll('#casillas-adm .row-emoji').forEach((el,i)=>{if(CFG.casillas[i])CFG.casillas[i].emoji=el.value;});
+  document.querySelectorAll('#casillas-adm .row-txt').forEach((el,i)=>{if(CFG.casillas[i])CFG.casillas[i].text=el.value;});
+  document.querySelectorAll('#retos-adm .row-txt').forEach((el,i)=>{if(CFG.retos[i]!==undefined)CFG.retos[i]=el.value;});
+  document.querySelectorAll('#plan-adm .row-time').forEach((el,i)=>{if(CFG.plan[i])CFG.plan[i].time=el.value;});
+  document.querySelectorAll('#plan-adm .row-txt').forEach((el,i)=>{if(CFG.plan[i])CFG.plan[i].event=el.value;});
+  document.querySelectorAll('.color-adm-name').forEach((el,i)=>{if(CFG.colors[i])CFG.colors[i].name=el.value;});
+  CFG.contractText=document.getElementById('contract-adm-ta').value;
+  CFG.rulesText=document.getElementById('rules-adm-ta').value;
+  await dbSet('config',CFG);
+  alert('✅ Configuración guardada y sincronizada con todos los dispositivos');
+}
+
+function showErrorScreen(msg){
+  document.getElementById('loading').innerHTML=`
+    <div style="text-align:center;padding:2rem;max-width:380px">
+      <div style="font-size:32px;margin-bottom:1rem">⚠️</div>
+      <div style="font-family:'Cinzel',serif;font-size:16px;color:#c9a84c;letter-spacing:3px;margin-bottom:1rem">ERROR DE CONEXIÓN</div>
+      <div style="font-size:12px;color:#6a6050;line-height:1.8;font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase">${msg||'No se puede conectar con Firebase.'}<br><br>Revisa la conexión e inténtalo de nuevo.</div>
+      <button onclick="location.reload()" style="margin-top:1.5rem;padding:12px 24px;background:var(--gold);color:#000;border:none;font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;cursor:pointer">REINTENTAR</button>
+    </div>`;
+  document.getElementById('loading').style.opacity='1';
+  document.getElementById('loading').style.pointerEvents='all';
+  document.getElementById('loading').classList.remove('hidden');
+}
+
+// START
+boot();
+</script>
+</body>
+</html>
